@@ -1,0 +1,11 @@
+# Private/local source capture and its downloaded assets
+Controlling Reasoning Effort in LLMs.html
+Controlling Reasoning Effort in LLMs_files/
+
+# Local working artifacts; index.html is the publishable atlas
+high_information_density_summary_prompt.md
+reasoning_effort_technical_atlas.html
+
+# OS/editor noise
+.DS_Store
+Thumbs.db

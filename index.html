@@ -1,0 +1,831 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; script-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Reasoning Effort: A Technical Atlas</title>
+  <style>
+    :root {
+      --paper: #eef3f7;
+      --paper-deep: #e2eaf0;
+      --panel: #f9fbfc;
+      --ink: #122333;
+      --muted: #526576;
+      --line: #b7c5d0;
+      --line-dark: #7f94a4;
+      --blue: #164ee8;
+      --blue-soft: #dce5ff;
+      --cyan: #0a7087;
+      --amber: #a65d00;
+      --amber-soft: #fff0d5;
+      --slate: #30495f;
+      --red: #a52b2b;
+      --green: #116245;
+      --radius: 3px;
+      --shadow: 0 12px 30px rgba(19, 43, 62, .08);
+      --display: "Arial Narrow", "Aptos Display", "Segoe UI", sans-serif;
+      --body: "Segoe UI", "Aptos", system-ui, sans-serif;
+      --mono: "Cascadia Mono", "SFMono-Regular", Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        linear-gradient(rgba(17, 55, 84, .035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(17, 55, 84, .035) 1px, transparent 1px),
+        var(--paper);
+      background-size: 24px 24px;
+      font: 16.5px/1.63 var(--body);
+      text-rendering: optimizeLegibility;
+    }
+
+    a { color: var(--blue); text-underline-offset: .18em; }
+    a:hover { text-decoration-thickness: 2px; }
+    a:focus-visible, summary:focus-visible { outline: 3px solid var(--amber); outline-offset: 3px; }
+    code, .mono { font-family: var(--mono); font-size: .92em; }
+    code { padding: .08rem .28rem; background: #e5edf3; border: 1px solid #c7d4de; border-radius: 2px; }
+    strong { font-weight: 720; }
+
+    .skip-link {
+      position: fixed;
+      z-index: 100;
+      top: .75rem;
+      left: .75rem;
+      transform: translateY(-180%);
+      padding: .65rem .9rem;
+      color: #fff;
+      background: var(--blue);
+    }
+    .skip-link:focus { transform: translateY(0); }
+
+    .topline {
+      border-bottom: 1px solid var(--line-dark);
+      background: rgba(238, 243, 247, .94);
+    }
+    .topline-inner {
+      width: min(94rem, calc(100% - 2rem));
+      margin: auto;
+      min-height: 2.6rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      font: 700 .72rem/1.2 var(--mono);
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .source-state { color: var(--green); }
+
+    header {
+      width: min(94rem, calc(100% - 2rem));
+      margin: 0 auto;
+      padding: clamp(3rem, 7vw, 7rem) 0 3rem;
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(18rem, .65fr);
+      gap: clamp(2rem, 6vw, 6rem);
+      align-items: end;
+    }
+    .kicker, .eyebrow {
+      margin: 0 0 .75rem;
+      font: 750 .72rem/1.25 var(--mono);
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--blue);
+    }
+    h1, h2, h3 { font-family: var(--display); }
+    h1 {
+      margin: 0;
+      max-width: 12ch;
+      font-size: clamp(3.4rem, 8.7vw, 8.9rem);
+      font-weight: 830;
+      line-height: .78;
+      letter-spacing: -.065em;
+      text-transform: uppercase;
+    }
+    .hero-thesis {
+      margin: 0;
+      padding: 1.4rem 0 0;
+      border-top: 4px solid var(--blue);
+      font-size: clamp(1.08rem, 1.7vw, 1.42rem);
+      line-height: 1.45;
+    }
+    .hero-thesis strong { color: var(--blue); }
+    .hero-note {
+      margin: 1rem 0 0;
+      color: var(--muted);
+      font-size: .9rem;
+    }
+
+    .shell {
+      width: min(94rem, calc(100% - 2rem));
+      margin: 0 auto 5rem;
+      display: grid;
+      grid-template-columns: 15rem minmax(0, 1fr);
+      gap: clamp(1.5rem, 4vw, 4rem);
+      align-items: start;
+    }
+    nav {
+      position: sticky;
+      top: 1rem;
+      max-height: calc(100vh - 2rem);
+      overflow: auto;
+      padding: 1rem 0;
+      border-top: 1px solid var(--line-dark);
+      border-bottom: 1px solid var(--line-dark);
+    }
+    nav p {
+      margin: 0 0 .65rem;
+      font: 750 .68rem/1.2 var(--mono);
+      color: var(--muted);
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+    nav ol { margin: 0; padding: 0; list-style: none; counter-reset: atlas; }
+    nav li { counter-increment: atlas; }
+    nav a {
+      display: grid;
+      grid-template-columns: 2rem 1fr;
+      gap: .5rem;
+      padding: .42rem .15rem;
+      color: var(--slate);
+      text-decoration: none;
+      border-bottom: 1px solid rgba(127, 148, 164, .26);
+      font-size: .82rem;
+      line-height: 1.35;
+    }
+    nav a::before { content: counter(atlas, decimal-leading-zero); color: var(--blue); font: 700 .7rem/1.5 var(--mono); }
+    nav a:hover { color: var(--blue); background: rgba(220, 229, 255, .55); }
+
+    main { min-width: 0; }
+    section { scroll-margin-top: 1rem; }
+    .section {
+      padding: clamp(2.6rem, 5vw, 5rem) 0;
+      border-top: 1px solid var(--line-dark);
+    }
+    .section:first-child { border-top-width: 3px; }
+    .section-head {
+      display: grid;
+      grid-template-columns: minmax(0, .75fr) minmax(16rem, .25fr);
+      gap: 2rem;
+      align-items: end;
+      margin-bottom: 2rem;
+    }
+    h2 {
+      margin: 0;
+      font-size: clamp(2.1rem, 4.5vw, 4.6rem);
+      line-height: .95;
+      letter-spacing: -.045em;
+    }
+    .section-deck { margin: 0; color: var(--muted); font-size: .94rem; }
+    h3 {
+      margin: 2.2rem 0 .75rem;
+      font-size: 1.35rem;
+      line-height: 1.2;
+      letter-spacing: -.018em;
+    }
+    p { margin: .65rem 0 1rem; }
+    ul, ol { padding-left: 1.25rem; }
+    li + li { margin-top: .42rem; }
+
+    .coverage-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      border: 1px solid var(--line-dark);
+      background: var(--panel);
+      box-shadow: var(--shadow);
+    }
+    .coverage-cell { padding: 1rem; min-height: 7rem; border-right: 1px solid var(--line); }
+    .coverage-cell:last-child { border-right: 0; }
+    .coverage-cell b { display: block; margin-bottom: .4rem; font: 750 .68rem/1.2 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+    .coverage-cell span { display: block; font-weight: 680; }
+    .coverage-cell small { display: block; margin-top: .35rem; color: var(--muted); line-height: 1.35; }
+
+    .legend { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: .35rem;
+      padding: .28rem .48rem;
+      border: 1px solid currentColor;
+      border-radius: 999px;
+      font: 730 .67rem/1.1 var(--mono);
+      letter-spacing: .035em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .tag.documented { color: var(--green); background: #e3f2ec; }
+    .tag.inferred { color: var(--amber); background: var(--amber-soft); }
+    .tag.proposed { color: var(--blue); background: var(--blue-soft); }
+    .tag.unknown { color: var(--muted); background: #e8edf1; }
+    .locator { font: 680 .72rem/1.2 var(--mono); color: var(--muted); white-space: nowrap; }
+
+    .control-surface {
+      position: relative;
+      margin: 1rem 0 2rem;
+      padding: 2rem 2rem 2.4rem 4.1rem;
+      min-height: 29rem;
+      overflow: hidden;
+      color: #e9f1ff;
+      background:
+        linear-gradient(rgba(86, 132, 164, .18) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(86, 132, 164, .18) 1px, transparent 1px),
+        #10283b;
+      background-size: 20% 25%;
+      border: 1px solid #071722;
+      box-shadow: var(--shadow);
+    }
+    .axis-y, .axis-x { position: absolute; font: 720 .68rem/1.2 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: #8eb6cd; }
+    .axis-y { left: .7rem; top: 50%; transform: rotate(-90deg) translateX(-50%); transform-origin: left top; }
+    .axis-x { left: 50%; bottom: .55rem; transform: translateX(-50%); }
+    .surface-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: .8rem;
+      min-height: 23rem;
+      align-items: stretch;
+    }
+    .model-curve {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: .65rem;
+      padding: 1rem;
+      background: linear-gradient(155deg, rgba(255,255,255,.08), rgba(255,255,255,.015));
+      border: 1px solid rgba(174, 207, 225, .32);
+    }
+    .model-curve h3 { margin: 0; font: 800 1.15rem/1 var(--mono); letter-spacing: .04em; color: #fff; }
+    .model-curve p { margin: .3rem 0 0; color: #a9c5d7; font-size: .77rem; }
+    .effort-track { display: grid; grid-template-columns: repeat(5, 1fr); gap: .28rem; align-items: end; min-height: 9rem; }
+    .effort-track span { display: flex; align-items: end; justify-content: center; padding-bottom: .35rem; min-height: var(--h); color: #071722; background: linear-gradient(#99c4ff, #4b7fff); font: 800 .61rem/1 var(--mono); }
+    .model-curve:nth-child(2) .effort-track span { background: linear-gradient(#8ae0e9, #21a2b9); }
+    .model-curve:nth-child(3) .effort-track span { background: linear-gradient(#ffd58f, #d98a22); }
+    .surface-rule { margin: 0; padding-top: .8rem; border-top: 1px solid rgba(174, 207, 225, .32); color: #d6e7f2; font-size: .78rem; }
+
+    .pipeline {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 1.45rem;
+      margin: 2rem 0;
+      padding: 0;
+      list-style: none;
+      counter-reset: pipeline;
+    }
+    .pipeline li {
+      counter-increment: pipeline;
+      position: relative;
+      min-height: 11rem;
+      padding: 1rem;
+      background: var(--panel);
+      border: 1px solid var(--line-dark);
+      box-shadow: 4px 4px 0 var(--paper-deep);
+    }
+    .pipeline li::before { content: counter(pipeline, decimal-leading-zero); display: block; margin-bottom: .65rem; color: var(--blue); font: 800 .7rem/1 var(--mono); }
+    .pipeline li:not(:last-child)::after { content: "→"; position: absolute; z-index: 2; right: -1.15rem; top: 42%; color: var(--blue); font: 800 1.4rem/1 var(--mono); }
+    .pipeline b { display: block; margin-bottom: .4rem; }
+    .pipeline span { display: block; color: var(--muted); font-size: .84rem; line-height: 1.42; }
+
+    .equation {
+      margin: 1.25rem 0;
+      padding: 1.2rem 1.4rem;
+      overflow-x: auto;
+      background: #10283b;
+      color: #f0f7ff;
+      border-left: .35rem solid #78a9ff;
+      font: 680 clamp(.92rem, 1.7vw, 1.18rem)/1.5 var(--mono);
+    }
+    .equation small { display: block; margin-top: .55rem; color: #a9c5d7; font: 400 .78rem/1.4 var(--body); }
+
+    .callout {
+      margin: 1.5rem 0;
+      padding: 1.1rem 1.25rem;
+      background: var(--amber-soft);
+      border-left: .35rem solid var(--amber);
+    }
+    .callout p:last-child { margin-bottom: 0; }
+    .callout-title { margin: 0 0 .35rem; font: 800 .72rem/1.2 var(--mono); color: var(--amber); letter-spacing: .08em; text-transform: uppercase; }
+
+    .table-wrap { overflow-x: auto; margin: 1.3rem 0 2rem; background: var(--panel); border: 1px solid var(--line-dark); box-shadow: var(--shadow); }
+    table { width: 100%; border-collapse: collapse; min-width: 60rem; }
+    caption { padding: .9rem 1rem; text-align: left; color: var(--muted); font-size: .82rem; border-bottom: 1px solid var(--line-dark); }
+    th, td { padding: .8rem .85rem; text-align: left; vertical-align: top; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+    th:last-child, td:last-child { border-right: 0; }
+    tr:last-child td { border-bottom: 0; }
+    th { background: #dce6ee; color: var(--slate); font: 760 .68rem/1.25 var(--mono); letter-spacing: .055em; text-transform: uppercase; }
+    td { font-size: .84rem; line-height: 1.45; }
+    tbody tr:nth-child(even) td { background: #f2f6f9; }
+    td:first-child { font-weight: 750; color: var(--slate); }
+
+    .known-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+    .known-card { padding: 1.2rem; background: var(--panel); border: 1px solid var(--line-dark); }
+    .known-card h3 { margin: 0 0 .8rem; }
+    .known-card ul { margin-bottom: 0; font-size: .9rem; }
+    .known-card.known { border-top: 5px solid var(--green); }
+    .known-card.inferred { border-top: 5px solid var(--amber); }
+    .known-card.unknown { border-top: 5px solid var(--muted); }
+
+    .rules { list-style: none; padding: 0; border-top: 1px solid var(--line-dark); }
+    .rules li { display: grid; grid-template-columns: minmax(9rem, .28fr) minmax(0, .72fr); gap: 1.5rem; padding: 1rem .15rem; border-bottom: 1px solid var(--line); }
+    .rules b { color: var(--blue); }
+    .rules span { color: var(--muted); }
+
+    .research-list { counter-reset: experiment; list-style: none; padding: 0; }
+    .research-list li { counter-increment: experiment; display: grid; grid-template-columns: 3.2rem 1fr; gap: .8rem; padding: 1.1rem 0; border-bottom: 1px solid var(--line); }
+    .research-list li::before { content: "E" counter(experiment, decimal-leading-zero); color: var(--blue); font: 800 .78rem/1.6 var(--mono); }
+    .research-list li > div { grid-column: 2; }
+    .experiment-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; margin-top: .55rem; }
+    .experiment-grid span { padding: .55rem; background: rgba(249, 251, 252, .72); border: 1px solid var(--line); color: var(--muted); font-size: .8rem; }
+    .experiment-grid b { display: block; color: var(--ink); font: 720 .65rem/1.2 var(--mono); letter-spacing: .06em; text-transform: uppercase; }
+
+    details { margin: 1rem 0; background: var(--panel); border: 1px solid var(--line-dark); }
+    summary { cursor: pointer; padding: .85rem 1rem; font-weight: 720; color: var(--slate); }
+    details[open] summary { border-bottom: 1px solid var(--line); }
+    .details-body { padding: .3rem 1.1rem 1rem; }
+
+    .reconstruction { columns: 2; column-gap: 3rem; padding-left: 1.25rem; }
+    .reconstruction li { break-inside: avoid; margin-bottom: .55rem; }
+
+    .provenance {
+      padding: 1.25rem;
+      background: #dce6ee;
+      border: 1px solid var(--line-dark);
+      font-size: .86rem;
+    }
+    .provenance dl { display: grid; grid-template-columns: 10rem 1fr; gap: .45rem 1rem; margin: 0; }
+    .provenance dt { font: 730 .7rem/1.5 var(--mono); color: var(--muted); text-transform: uppercase; }
+    .provenance dd { margin: 0; overflow-wrap: anywhere; }
+
+    footer {
+      width: min(94rem, calc(100% - 2rem));
+      margin: 0 auto;
+      padding: 1.5rem 0 3rem;
+      border-top: 1px solid var(--line-dark);
+      color: var(--muted);
+      font-size: .8rem;
+    }
+
+    @media (max-width: 1050px) {
+      header { grid-template-columns: 1fr; }
+      .shell { grid-template-columns: 1fr; }
+      nav { position: static; max-height: none; }
+      nav ol { columns: 2; column-gap: 2rem; }
+      .pipeline { grid-template-columns: 1fr 1fr; }
+      .pipeline li:not(:last-child)::after { display: none; }
+      .coverage-grid { grid-template-columns: 1fr 1fr; }
+      .coverage-cell:nth-child(2) { border-right: 0; }
+      .coverage-cell:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
+    }
+    @media (max-width: 720px) {
+      body { font-size: 16px; }
+      .topline-inner { align-items: flex-start; flex-direction: column; padding: .65rem 0; }
+      header { padding-top: 3rem; }
+      h1 { font-size: clamp(3.2rem, 18vw, 5.5rem); }
+      h1 { max-width: 100%; font-size: clamp(2.8rem, 12vw, 5.5rem); }
+      .section-head { grid-template-columns: 1fr; gap: .75rem; }
+      nav ol { columns: 1; }
+      .surface-grid { grid-template-columns: 1fr; }
+      .control-surface { padding-left: 3.1rem; }
+      .pipeline { grid-template-columns: 1fr; }
+      .pipeline li { min-height: auto; }
+      .known-grid, .experiment-grid { grid-template-columns: 1fr; }
+      .rules li { grid-template-columns: 1fr; gap: .2rem; }
+      .reconstruction { columns: 1; }
+      .provenance dl { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+    @media print {
+      :root { --paper: #fff; --panel: #fff; --ink: #000; --muted: #333; --line: #aaa; --line-dark: #555; }
+      body { background: #fff; font-size: 10pt; }
+      .topline, nav, .skip-link { display: none; }
+      header, .shell, footer { width: 100%; }
+      header { padding: 1cm 0; grid-template-columns: 1fr 1fr; }
+      h1 { font-size: 42pt; }
+      .shell { display: block; }
+      .section { padding: 1cm 0; break-before: page; }
+      .section:first-child { break-before: auto; }
+      .table-wrap, .coverage-grid, .control-surface { box-shadow: none; }
+      details { break-inside: avoid; }
+      a { color: #000; text-decoration: none; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to analysis</a>
+
+  <div class="topline">
+    <div class="topline-inner">
+      <span>Technical atlas / source-grounded synthesis / 18 Jul 2026</span>
+      <span class="source-state">Local evidence · no external verification</span>
+    </div>
+  </div>
+
+  <header>
+    <div>
+      <p class="kicker">Controlling reasoning effort in LLMs</p>
+      <h1>Spend thought deliberately.</h1>
+    </div>
+    <div>
+      <p class="hero-thesis"><strong>Reasoning effort is a learned allocation policy, not a magic runtime flag.</strong> Post-training associates a control signal with different token-use behavior; serving-time labels select that behavior, while hard budgets merely constrain it. Similar UI labels can therefore hide materially different training recipes.</p>
+      <p class="hero-note">Expert field guide distilled from Sebastian Raschka’s article. Proprietary-model mechanisms remain explicitly separated from documented open-weight recipes.</p>
+    </div>
+  </header>
+
+  <div class="shell">
+    <nav aria-label="Atlas navigation">
+      <p>Atlas index</p>
+      <ol>
+        <li><a href="#coverage">Evidence coverage</a></li>
+        <li><a href="#mental-model">Minimal mental model</a></li>
+        <li><a href="#mechanism">Mechanism stack</a></li>
+        <li><a href="#controls">Controls that differ</a></li>
+        <li><a href="#matrix">Six-model matrix</a></li>
+        <li><a href="#ledger">Technical ledger</a></li>
+        <li><a href="#epistemics">Known / inferred / unknown</a></li>
+        <li><a href="#rules">Engineering rules</a></li>
+        <li><a href="#frontier">Research frontier</a></li>
+        <li><a href="#compression">One-screen compression</a></li>
+        <li><a href="#provenance">Provenance</a></li>
+      </ol>
+    </nav>
+
+    <main id="main">
+      <section class="section" id="coverage" aria-labelledby="coverage-title">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Evidence boundary</p>
+            <h2 id="coverage-title">What this atlas actually saw</h2>
+          </div>
+          <p class="section-deck">The supplied saved webpage is the sole source. Article claims are synthesized; they are not silently upgraded into independently verified facts.</p>
+        </div>
+        <div class="coverage-grid">
+          <div class="coverage-cell"><b>Identity</b><span>Full</span><small>Title, author, publication date, canonical URL, and local representation recovered.</small></div>
+          <div class="coverage-cell"><b>Text</b><span>Full article body</span><small>All titled sections and prose extracted from the local HTML.</small></div>
+          <div class="coverage-cell"><b>Visuals</b><span>Substantial</span><small>All 32 analytical captions plus OCR of key Figs. 18, 19, 20, 22, 24, and 32.</small></div>
+          <div class="coverage-cell"><b>Verification</b><span>Not performed</span><small>No linked paper, API documentation, benchmark, or live model endpoint was checked.</small></div>
+        </div>
+        <div class="legend" aria-label="Epistemic legend">
+          <span class="tag documented">Documented</span>
+          <span class="tag inferred">Author inference</span>
+          <span class="tag proposed">Illustrative mechanism</span>
+          <span class="tag unknown">Not reported</span>
+        </div>
+      </section>
+
+      <section class="section" id="mental-model" aria-labelledby="mental-model-title">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">The governing abstraction</p>
+            <h2 id="mental-model-title">Two knobs, one constrained policy</h2>
+          </div>
+          <p class="section-deck">Model choice and effort choice are independent axes. API price is a practical surface over them, not a direct measurement of raw compute.</p>
+        </div>
+
+        <figure class="control-surface" aria-labelledby="surface-caption">
+          <div class="axis-y">Model / training scale →</div>
+          <div class="axis-x">Learned reasoning effort / inference scale →</div>
+          <div class="surface-grid">
+            <div class="model-curve">
+              <div><h3>Smaller model</h3><p>Lower compute per generated token</p></div>
+              <div class="effort-track" aria-label="Increasing effort">
+                <span style="--h:24%">off</span><span style="--h:38%">low</span><span style="--h:55%">med</span><span style="--h:73%">high</span><span style="--h:88%">max</span>
+              </div>
+              <p class="surface-rule">Can approach a larger model when allowed more inference work.</p>
+            </div>
+            <div class="model-curve">
+              <div><h3>Middle model</h3><p>Higher base capability and token cost</p></div>
+              <div class="effort-track" aria-label="Increasing effort">
+                <span style="--h:33%">off</span><span style="--h:48%">low</span><span style="--h:64%">med</span><span style="--h:81%">high</span><span style="--h:94%">max</span>
+              </div>
+              <p class="surface-rule">Overlapping quality–cost curves create multiple viable operating points.</p>
+            </div>
+            <div class="model-curve">
+              <div><h3>Larger model</h3><p>More training scale; more compute per token</p></div>
+              <div class="effort-track" aria-label="Increasing effort">
+                <span style="--h:42%">off</span><span style="--h:57%">low</span><span style="--h:72%">med</span><span style="--h:87%">high</span><span style="--h:98%">max</span>
+              </div>
+              <p class="surface-rule">Highest ceiling, but marginal gains can become uneconomical.</p>
+            </div>
+          </div>
+          <figcaption id="surface-caption" class="mono" style="margin-top:1rem;color:#a9c5d7;font-size:.72rem;">Conceptual reconstruction of the article’s Fig. 24—not a replot of its benchmark points. Source locator: §5.4, Figs. 23–24.</figcaption>
+        </figure>
+
+        <ol class="pipeline" aria-label="Reasoning effort causal chain">
+          <li><b>Request</b><span>Task, tools, latency target, cost ceiling, and user-selected effort.</span></li>
+          <li><b>Condition</b><span>System label, chat-template prefill, mode flag, continuous scalar, or routed choice.</span></li>
+          <li><b>Policy</b><span>Post-training has associated that signal with a token-allocation behavior.</span></li>
+          <li><b>Trace</b><span>The model emits fewer or more intermediate tokens; an external budget may stop it.</span></li>
+          <li><b>Outcome</b><span>Accuracy, latency, cost, and robustness move—usually with benchmark-specific diminishing returns.</span></li>
+        </ol>
+
+        <div class="callout">
+          <p class="callout-title">Non-negotiable distinction</p>
+          <p>A learned low-effort policy chooses a concise solution under a trained condition. A hard budget forcibly ends the trace. The same token count can therefore arise from two different causal mechanisms with different failure modes.</p>
+        </div>
+      </section>
+
+      <section class="section" id="mechanism" aria-labelledby="mechanism-title">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Training → serving</p>
+            <h2 id="mechanism-title">The mechanism stack</h2>
+          </div>
+          <p class="section-deck">Reasoning behavior, formatting, effort conditioning, and runtime enforcement occupy different layers. Treating them as one feature destroys causal clarity.</p>
+        </div>
+
+        <h3>1. Reasoning emerges from the training objective—not from the delimiters</h3>
+        <p>The article operationally defines a reasoning model as an LLM that emits an intermediate reasoning trace before its answer. In DeepSeek-R1-style reinforcement learning with verifiable rewards (RLVR), correctness can be checked mechanically for math and code. Outcome-only rewards can be sufficient for the model to learn extended explanation, backtracking, and self-correction. The intermediate trace itself was not used to update DeepSeek-R1; whether process reward models can exploit it productively remains an active question. <span class="locator">§§1–2.2, Figs. 5–9</span></p>
+
+        <div class="equation">R<sub>total</sub> = R<sub>accuracy</sub> + R<sub>format</sub><small><span class="tag documented">Documented example</span> DeepSeek-R1’s rule-based format component encourages a reasoning block; it does not create the underlying reasoning ability. Source: §3.</small></div>
+
+        <p>The literal strings <code>&lt;think&gt;</code> and <code>&lt;/think&gt;</code> are interface and formatting conventions. They let a training pipeline or UI isolate and optionally hide the trace. Other delimiters could serve the same job. An empty block can also prefill the model directly into answer mode.</p>
+
+        <h3>2. Post-training creates selectable policies</h3>
+        <p>The article identifies two generic routes. In <strong>effort-conditioned SFT</strong>, prompts carrying an effort label are paired with responses of the desired reasoning length or style. In <strong>effort-conditioned RL/RLVR</strong>, the label is included during rollouts while the per-token cost, length penalty, context window, or reward changes by mode. Systems can combine both. <span class="tag proposed">Generic implementation</span> <span class="locator">§5.2, Fig. 21</span></p>
+
+        <div class="equation">R(e) = R<sub>task</sub> − λ(e) N<sub>tokens</sub><small><span class="tag proposed">Conceptual, not disclosed formula</span> <em>e</em> is requested effort. Low effort uses larger λ(e); high effort uses smaller λ(e). The article uses this to explain Inkling but states that exact coefficients and reward formula are undisclosed. Source: §5.3.</small></div>
+
+        <h3>3. Serving selects—or constrains—the learned behavior</h3>
+        <p>A runtime UI can map its menu to a system message, request parameter, or chat-template prefill. This works reliably only because post-training taught the model what the signal means. A separate hard-budget mechanism can ask the model to close its reasoning block near a limit or forcibly insert the closing delimiter and continue to the final answer. Self-consistency and self-refinement remain orthogonal: they spend compute over multiple attempts rather than merely lengthening one trace. <span class="locator">§§2.3, 4–6</span></p>
+      </section>
+
+      <section class="section" id="controls" aria-labelledby="controls-title">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Taxonomy</p>
+            <h2 id="controls-title">Controls that look similar but are not</h2>
+          </div>
+          <p class="section-deck">A single UI dropdown may collapse several mechanisms. This table restores the causal boundaries.</p>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <caption>Mechanism-level comparison. “Special training?” means training beyond ordinary instruction tuning.</caption>
+            <thead><tr><th>Control</th><th>Where applied</th><th>What changes</th><th>Special training?</th><th>Primary benefit</th><th>Characteristic failure</th></tr></thead>
+            <tbody>
+              <tr><td>Reasoning on/off</td><td>SFT/RL plus runtime prompt or prefill</td><td>Direct answer versus explicit reasoning trace</td><td>Usually yes</td><td>Avoids verbose reasoning on trivial tasks</td><td>A soft instruction may be ignored; a hard empty-block prefill may suppress useful reasoning</td></tr>
+              <tr><td>Ordinal or continuous effort</td><td>Mode-conditioned SFT/RL; runtime label or scalar</td><td>Learned token-allocation policy</td><td>Yes</td><td>Calibrated cost–quality operating points</td><td>Labels may be poorly calibrated across tasks; high effort can waste tokens</td></tr>
+              <tr><td>Hard reasoning budget</td><td>Inference client or chat template</td><td>Maximum continuation of the reasoning span</td><td>Not mechanically; training improves robustness</td><td>Enforceable latency/token ceiling</td><td>Forced truncation can strand the model mid-plan and damage the final answer</td></tr>
+              <tr><td>Model-size choice</td><td>Deployment/model routing</td><td>Weights, base capability, and compute per token</td><td>Separate pretrained/post-trained model</td><td>Raises the capability frontier</td><td>More expensive model can underperform a smaller, higher-effort configuration per dollar</td></tr>
+              <tr><td>Self-consistency/refinement</td><td>Inference orchestration</td><td>Number of samples, votes, critiques, or revisions</td><td>No, though compatible training helps</td><td>Reduces single-trajectory variance; adds verification</td><td>Correlated errors, large compute multiplier, and weak gains without a good selector</td></tr>
+              <tr><td>Automatic effort routing</td><td>Before or during inference</td><td>Chooses model and/or effort from task state and budget</td><td>Router training/calibration</td><td>Removes manual tuning while honoring constraints</td><td>Routing regret: underthinking hard tasks or overspending on easy ones</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="section" id="matrix" aria-labelledby="matrix-title">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Flagship open-weight recipes</p>
+            <h2 id="matrix-title">Six systems, six meanings of “effort”</h2>
+          </div>
+          <p class="section-deck">Normalized from the article’s prose and Fig. 32. NR means the report did not provide enough detail in the article’s account.</p>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <caption>Documented mechanisms as represented by the source; not independently verified against the underlying technical reports.</caption>
+            <thead><tr><th>Model</th><th>Exposed behavior</th><th>Training mechanism</th><th>Inference selection</th><th>Budget robustness</th><th>Key disclosure gap</th></tr></thead>
+            <tbody>
+              <tr>
+                <td>DeepSeek V4<br><span class="tag documented">Documented</span></td>
+                <td>Non-think; Think High; Think Max</td>
+                <td>Mode-specific SFT then GRPO/RLVR; each specialist has its own context window and length penalty; specialists plus &gt;10 domain teachers are merged by on-policy distillation</td>
+                <td>Response format; Max adds a system instruction beginning <code>Reasoning Effort: Absolute maximum…</code></td>
+                <td>Longer context and smaller penalty for Max; no explicit forced-stop recipe described</td>
+                <td>Exact penalties and teacher-to-mode mapping are NR</td>
+              </tr>
+              <tr>
+                <td>Nemotron 3 Ultra<br><span class="tag documented">Documented</span></td>
+                <td>Off; medium-effort; regular; either reasoning mode can also take a hard budget</td>
+                <td>Medium traces generated by GPT-OSS-120B for SFT; random-budget truncation SFT; ≈2.5% of RLVR prompts use medium mode with length-based reward adjustments</td>
+                <td><code>enable_thinking</code>; <code>medium_effort=True</code> appends <code>{reasoning effort: efficient}</code>; off prefills an empty reasoning block</td>
+                <td>Client requests closure near the limit; if absent, it inserts <code>&lt;/think&gt;</code> and continues to the answer; truncated-trace SFT prepares the transition</td>
+                <td>Exact reward calibration and length-adjustment function are NR</td>
+              </tr>
+              <tr>
+                <td>Kimi K2.5<br><span class="tag documented">Documented</span></td>
+                <td>Training yields implicit token efficiency; separate thinking/instant API modes exist, but Toggle itself is not selectable</td>
+                <td>Toggle alternates budgeted and unconstrained RL; problem budgets come from a percentile of correct rollout lengths and activate only after mean accuracy crosses a threshold</td>
+                <td>Thinking by default; API or chat template can disable it and prefill an empty reasoning block</td>
+                <td>Unconstrained phases preserve the ability to benefit from more test-time compute; reported 25–30% token reduction with little benchmark change</td>
+                <td>Exact percentile, threshold, phase cadence, and instant-mode training mixture are NR</td>
+              </tr>
+              <tr>
+                <td>GLM-5<br><span class="tag documented">Documented</span></td>
+                <td>Per-turn on/off; interleaved reasoning before responses/tool calls; preserved prior reasoning</td>
+                <td>Multi-task SFT with updated chat template; reasoning RL, agentic RL, and general RL; final on-policy cross-stage distillation</td>
+                <td>Per-request <code>thinking: {type: disabled}</code>; templates prefill an open or immediately closed reasoning block</td>
+                <td>No explicit token-budget training reported in the article</td>
+                <td>Hosted implementation details and quantitative mode calibration are NR</td>
+              </tr>
+              <tr>
+                <td>Qwen3<br><span class="tag documented">Documented</span></td>
+                <td>No-think; think; optional hard thinking budget</td>
+                <td>Long-chain-of-thought SFT → reasoning RL → Thinking Mode Fusion SFT mixing <code>/think</code> and <code>/no_think</code> → general RL</td>
+                <td>Soft flags or hard chat-template prefill; <code>enable_thinking=False</code> inserts an empty reasoning block</td>
+                <td>At threshold, generation stops the reasoning span and inserts a stop-thinking instruction; partial-trace continuation reportedly emerged without explicit training</td>
+                <td>Exact fusion mixture, budget distribution, and RL format weights are NR</td>
+              </tr>
+              <tr>
+                <td>Inkling<br><span class="tag documented">Documented</span></td>
+                <td>Continuous effort scalar 0.0–1.0; demonstrated sweep 0.2–0.99</td>
+                <td>Small initial SFT; asynchronous RL with &gt;30 million rollouts; system-message effort condition plus effort-dependent token cost</td>
+                <td>System message such as <code>Thinking effort level: 0.8</code></td>
+                <td>Learned continuous allocation; no separate hard-stop mechanism described</td>
+                <td>Exact reward formula, token-cost coefficients, and whether SFT also carried effort labels are NR</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>What survives normalization</h3>
+        <p>Three design patterns recur. First, SFT and chat templates establish recognizable modes or response formats. Second, mode-conditioned RL changes the economic pressure on tokens via length penalties, context, or rewards. Third, robustness methods prevent a short budget from degenerating into a broken answer: Nemotron trains on truncated traces, Qwen3 can transition after forced stopping, and Kimi alternates constrained and unconstrained learning. DeepSeek V4 is the strongest specialist-and-distill pattern; Inkling is the clearest continuous-control pattern; GLM-5 is the most explicitly agentic and multi-turn pattern. Similar labels therefore do not imply equivalent policies, budgets, or reliability.</p>
+      </section>
+
+      <section class="section" id="ledger" aria-labelledby="ledger-title">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Numbers, strings, equations</p>
+            <h2 id="ledger-title">Technical ledger</h2>
+          </div>
+          <p class="section-deck">Only decision-relevant details are retained. Plot values that OCR could not recover reliably are described by ranges or trends, not invented point estimates.</p>
+        </div>
+
+        <details open>
+          <summary>Quantitative facts and reported results</summary>
+          <div class="details-body">
+            <ul>
+              <li><strong>GPT-5.6 family:</strong> three model sizes and approximately five or six effort settings; the shown interface exposes six from Light through Ultra. Ultra benchmark values were unavailable in the source figure. <span class="locator">Intro, Figs. 1 and 16</span></li>
+              <li><strong>Inkling:</strong> continuous effort range 0.0–1.0; illustrated sweep 0.2–0.99; post-training includes more than 30 million asynchronous RL rollouts. <span class="locator">§§5.3, 6.6, Figs. 20 and 22</span></li>
+              <li><strong>Nemotron 3 Ultra:</strong> about 2.5% of RLVR prompts use medium effort across math, STEM, and coding. <span class="locator">§6.2.2</span></li>
+              <li><strong>Kimi Toggle:</strong> approximately 25–30% fewer generated tokens with little benchmark change; transfer was reported from math/coding RL tasks to GPQA and MMLU-Pro. <span class="locator">§6.3.1, Fig. 29</span></li>
+              <li><strong>DeepSeek V4:</strong> teacher pool contains more than ten domain specialists, but mapping to three reasoning modes is undisclosed. <span class="locator">§6.1, Fig. 26</span></li>
+              <li><strong>Benchmark surfaces:</strong> the article’s GPT-5.6 cost plot spans roughly $0–$3,000 API cost and uses a composite pass@1 index across DeepSWE, Terminal-Bench v2, and SWE-Atlas-QnA. These are price/benchmark coordinates, not raw-compute measurements. <span class="locator">§5.4, Fig. 24</span></li>
+              <li><strong>gpt-oss figure:</strong> plots AIME 2025 and GPQA Diamond against chain-of-thought-plus-answer length, with effort labels low/medium/high; the displayed token axes extend from thousands to tens of thousands depending on model/task. Exact plotted points were not reliably recoverable from the supplied raster. <span class="locator">§5.1, Fig. 18</span></li>
+            </ul>
+          </div>
+        </details>
+
+        <details open>
+          <summary>Literal control signals and templates</summary>
+          <div class="details-body">
+            <ul>
+              <li><code>&lt;think&gt;…&lt;/think&gt;</code>: trace delimiter; cosmetic with respect to underlying reasoning ability.</li>
+              <li><code>/think: &lt;think&gt;{reasoning}&lt;/think&gt;{answer}</code> and <code>/no_think: &lt;think&gt;&lt;/think&gt;{answer}</code>: Qwen3’s SFT mode forms.</li>
+              <li><code>enable_thinking=False</code>: hard chat-template behavior that prefills an empty reasoning block in Qwen3/Nemotron-like implementations.</li>
+              <li><code>Reasoning effort: low/medium/high</code>: gpt-oss system-message conditioning shown by the article.</li>
+              <li><code>Thinking effort level: 0.8</code>: Inkling continuous scalar example.</li>
+              <li><code>{reasoning effort: efficient}</code>: Nemotron medium-effort suffix appended to the latest user message.</li>
+              <li><code>thinking: {type: disabled}</code>: binary API form discussed for Kimi/GLM-family serving.</li>
+            </ul>
+          </div>
+        </details>
+
+        <details>
+          <summary>What the two reward equations mean</summary>
+          <div class="details-body">
+            <p><code>R_total = R_accuracy + R_format</code> separates solving the task from conforming to a trace/answer format. The formatting reward can teach delimiter use, but delimiter use is not evidence that the reward created reasoning.</p>
+            <p><code>R(e) = R_task − λ(e)N_tokens</code> is the article’s conceptual reconstruction, not Inkling’s disclosed implementation. It expresses a Lagrangian view: solve the task while paying an effort-dependent price for tokens. Larger λ compresses; smaller λ permits exploration. The unresolved engineering problem is calibrating λ against task difficulty so that the policy removes waste rather than necessary search.</p>
+          </div>
+        </details>
+      </section>
+
+      <section class="section" id="epistemics" aria-labelledby="epistemics-title">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Epistemic hygiene</p>
+            <h2 id="epistemics-title">Known, inferred, unknown</h2>
+          </div>
+          <p class="section-deck">The article’s most important methodological virtue is also its biggest compression hazard: it juxtaposes disclosed open-weight recipes with educated guesses about closed systems.</p>
+        </div>
+        <div class="known-grid">
+          <article class="known-card known">
+            <h3><span class="tag documented">Documented in source</span></h3>
+            <ul>
+              <li>gpt-oss accepts ordinal effort through a system message.</li>
+              <li>Each of the six open-weight cases discloses at least part of its post-training or inference mechanism.</li>
+              <li>Longer effort usually increases token use and often benchmark performance, with diminishing or uneven gains.</li>
+              <li>Model choice and effort choice are separate operational axes.</li>
+            </ul>
+          </article>
+          <article class="known-card inferred">
+            <h3><span class="tag inferred">Author inference</span></h3>
+            <ul>
+              <li>GPT-5/5.6 likely uses a system-prompt mechanism broadly similar to gpt-oss.</li>
+              <li>Closed-model effort controls may combine SFT and effort-conditioned RL.</li>
+              <li>GPT-5.6 Ultra may resemble Max in effort while using four subagents to accelerate work.</li>
+              <li>A cheap router could eventually select effort from request and tool state.</li>
+            </ul>
+          </article>
+          <article class="known-card unknown">
+            <h3><span class="tag unknown">Not established</span></h3>
+            <ul>
+              <li>OpenAI’s exact GPT-5.6 post-training recipe, penalties, and mode calibration.</li>
+              <li>A controlled ranking of the six recipes; models, data, compute, benchmarks, and serving goals differ.</li>
+              <li>Exact reward coefficients and many data-mixture proportions.</li>
+              <li>A universally optimal mechanism across chat, coding agents, and long-horizon tool use.</li>
+            </ul>
+          </article>
+        </div>
+      </section>
+
+      <section class="section" id="rules" aria-labelledby="rules-title">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">From article to system design</p>
+            <h2 id="rules-title">Engineering decision rules</h2>
+          </div>
+          <p class="section-deck">Rules marked “synthesis” are derived from the article’s mechanisms; they are not claims the source tested directly.</p>
+        </div>
+        <ul class="rules">
+          <li><b>Trivial, latency-sensitive work</b><span>Prefer a learned no-think or low-effort mode. It avoids paying for an unnecessary trace without depending on abrupt truncation. <span class="tag proposed">Synthesis</span></span></li>
+          <li><b>Hard service-level ceiling</b><span>Pair a learned low/medium policy with an enforceable budget; train on truncated traces or alternating budgets so forced closure is a familiar state transition. <span class="tag proposed">Synthesis</span></span></li>
+          <li><b>Open-ended difficult work</b><span>Increase effort until the marginal benchmark or task-value gain falls below marginal latency/cost. Do not equate “max” with economically optimal.</span></li>
+          <li><b>Fixed quality target</b><span>Benchmark smaller-model/high-effort against larger-model/low-effort configurations. Overlapping curves mean the cheapest feasible point is not obvious from model size alone.</span></li>
+          <li><b>No mode-conditioned training</b><span>Do not expect a generic “reason harder” instruction to reproduce a calibrated effort control. The label selects a behavior only if post-training established the association.</span></li>
+          <li><b>Long-horizon agent</b><span>Prefer turn-level/interleaved controls and explicit budget state; a single global effort setting ignores changing tool state and remaining horizon. <span class="tag proposed">Synthesis</span></span></li>
+          <li><b>High-answer variance</b><span>Add self-consistency or refinement after choosing model and effort. It is an orthogonal inference-scaling axis, not a substitute for within-sample effort.</span></li>
+          <li><b>Continuous workload spectrum</b><span>Consider scalar effort conditioning; evaluate calibration and monotonicity by task family because more tokens need not yield uniform gains.</span></li>
+          <li><b>Automatic routing</b><span>Let a cheap policy observe task type, tool state, time/token budget, and user override. Optimize regret against an oracle that sees the best model–effort configuration after the fact. <span class="tag proposed">Synthesis</span></span></li>
+        </ul>
+      </section>
+
+      <section class="section" id="frontier" aria-labelledby="frontier-title">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Falsifiable next steps</p>
+            <h2 id="frontier-title">Research frontier</h2>
+          </div>
+          <p class="section-deck">The highest-value experiments separate allocation quality from mere token quantity.</p>
+        </div>
+        <ol class="research-list">
+          <li><div><strong>Router regret.</strong> Can a cheap router approach an oracle model–effort choice?</div><div class="experiment-grid"><span><b>Control</b>Task family, model, effort, budget</span><span><b>Metric</b>Quality-adjusted cost and oracle regret</span><span><b>Falsifier</b>Router savings vanish after distribution shift</span></div></li>
+          <li><div><strong>Learned brevity versus forced truncation.</strong> Do equal-token outputs fail differently?</div><div class="experiment-grid"><span><b>Control</b>Same model, task, and token count</span><span><b>Metric</b>Accuracy, calibration, unfinished plans</span><span><b>Falsifier</b>No robustness difference across mechanisms</span></div></li>
+          <li><div><strong>Continuous versus ordinal effort.</strong> Does scalar conditioning produce a smoother Pareto frontier?</div><div class="experiment-grid"><span><b>Control</b>Same data/compute; label representation</span><span><b>Metric</b>Monotonicity, interpolation, Pareto area</span><span><b>Falsifier</b>Scalar modes collapse into a few discrete behaviors</span></div></li>
+          <li><div><strong>Outcome versus process reward.</strong> Can process supervision improve token efficiency without suppressing self-correction?</div><div class="experiment-grid"><span><b>Control</b>Outcome-only and matched process-reward RL</span><span><b>Metric</b>Accuracy per token; recovery after error</span><span><b>Falsifier</b>Process reward adds cost or reduces exploration</span></div></li>
+          <li><div><strong>Agent-horizon adaptation.</strong> Should effort vary before tool calls, after failures, and near budget exhaustion?</div><div class="experiment-grid"><span><b>Control</b>Static versus state-dependent effort</span><span><b>Metric</b>Task success, tool calls, wall time, budget overrun</span><span><b>Falsifier</b>Dynamic effort offers no gain over calibrated static mode</span></div></li>
+        </ol>
+      </section>
+
+      <section class="section" id="compression" aria-labelledby="compression-title">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Reconstruction key</p>
+            <h2 id="compression-title">The entire article in 16 statements</h2>
+          </div>
+          <p class="section-deck">Each statement adds a distinct mechanism, contrast, number, or qualification.</p>
+        </div>
+        <ol class="reconstruction">
+          <li>A reasoning model is operationally an LLM that emits an intermediate trace; the name does not imply human-like cognition.</li>
+          <li>Capability can scale through training/model scale or through inference work; modern systems expose both axes.</li>
+          <li>RLVR supplies mechanically checkable outcome rewards for domains such as math and code.</li>
+          <li>Outcome-only RLVR can induce longer traces, backtracking, and self-correction without directly rewarding each intermediate step.</li>
+          <li><code>&lt;think&gt;</code> delimiters separate trace from answer; they format reasoning rather than cause it.</li>
+          <li>Hybrid models learn both trace-producing and direct-answer behavior, often through mixed SFT followed by RL.</li>
+          <li>A soft switch asks for a mode; a hard empty-block prefill moves generation directly into answer space.</li>
+          <li>Effort modes require post-training that binds a label or scalar to a different token-allocation policy.</li>
+          <li>SFT can teach labeled target lengths; RL can vary token costs, length penalties, or context windows by requested effort.</li>
+          <li>A hard budget constrains continuation and is causally different from a learned concise policy.</li>
+          <li>Self-consistency/refinement spends compute over multiple trajectories and is orthogonal to effort within one trajectory.</li>
+          <li>DeepSeek V4 uses specialists and distillation; Nemotron combines a learned medium mode with truncation-aware hard budgets.</li>
+          <li>Kimi Toggle alternates constrained and unconstrained RL, reporting 25–30% fewer tokens with little benchmark change.</li>
+          <li>GLM-5 extends control across turns and tool calls; Qwen3 fuses think/no-think modes and can stop traces at inference.</li>
+          <li>Inkling conditions over a continuous 0–1 effort scalar using effort-dependent token cost during &gt;30M RL rollouts.</li>
+          <li>No recipe is proven universally best; the open problem is automatic model–effort routing with user override and workload-aware constraints.</li>
+        </ol>
+      </section>
+
+      <section class="section" id="provenance" aria-labelledby="provenance-title">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Audit trail</p>
+            <h2 id="provenance-title">Source and provenance</h2>
+          </div>
+          <p class="section-deck">This atlas is a transformed technical synthesis, not a reproduction of the article.</p>
+        </div>
+        <div class="provenance">
+          <dl>
+            <dt>Work</dt><dd>“Controlling Reasoning Effort in LLMs”</dd>
+            <dt>Author</dt><dd>Sebastian Raschka, PhD</dd>
+            <dt>Published</dt><dd>18 July 2026</dd>
+            <dt>Representation</dt><dd>Local saved HTML supplied by the user; 672,992 bytes</dd>
+            <dt>Canonical URL</dt><dd><span class="mono">https://magazine.sebastianraschka.com/p/controlling-reasoning-effort-in-llms</span></dd>
+            <dt>SHA-256</dt><dd class="mono">D05980FD849F005276A4C4E5D8F3001339ED9BE5C5F9DB2546706B4F6BE32B70</dd>
+            <dt>Extraction</dt><dd>Deterministic article-body parsing; figure captions extracted; key quantitative/comparison figures OCR-assisted</dd>
+            <dt>Coverage caveat</dt><dd>External papers, model cards, APIs, and benchmark sites were not independently checked. Exact raster-plot points were omitted where OCR was unreliable.</dd>
+            <dt>Privacy</dt><dd>Embedded webpage scripts, tracking state, and account/session metadata were excluded from the artifact.</dd>
+          </dl>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <footer>
+    Built as a single-file, dependency-free technical atlas. No JavaScript, remote fonts, trackers, source scripts, or external assets. Print styles included.
+  </footer>
+</body>
+</html>
