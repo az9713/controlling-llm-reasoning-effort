@@ -4,7 +4,7 @@ An offline, source-grounded technical atlas explaining how modern large language
 
 ## Live site
 
-[Open the GitHub Pages atlas](https://az9713.github.io/controlling-llm-reasoning-effor/)
+[Open the GitHub Pages atlas](https://az9713.github.io/controlling-llm-reasoning-effort/)
 
 ## Original article
 
